@@ -1,61 +1,23 @@
-<!doctype html>
-<html lang="de">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Masala – Verbindungstest</title>
-<style>
-body{font:16px system-ui;background:#faf9f5;color:#245e42;padding:20px;max-width:500px;margin:auto}
-input,button{box-sizing:border-box;width:100%;padding:14px;margin:6px 0;font:inherit;border:1px solid #aaa;border-radius:8px}
-button{background:#245e42;color:white}
-#status{white-space:pre-wrap}
-</style>
-</head>
-<body>
-<h1>MASALA</h1>
-<h2>Cloud-Verbindungstest</h2>
-<input id="email" type="email" placeholder="E-Mail-Adresse">
-<input id="password" type="password" placeholder="Passwort">
-<button id="login">Anmelden und Verbindung testen</button>
-<p id="status">Noch nicht verbunden.</p>
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="apple-mobile-web-app-capable" content="yes"><title>Masala Einkauf</title><style>body{font:16px system-ui;margin:16px auto;padding:0 12px;max-width:760px;background:#faf9f5;color:#182c22}h1{color:#245e42}button,input,select{font:inherit;padding:10px;border:1px solid #aaa;border-radius:8px;max-width:100%;box-sizing:border-box}button{background:#245e42;color:white;margin:4px 2px;cursor:pointer}input,select{background:white}section,details{background:white;border:1px solid #ddd;border-radius:10px;padding:12px;margin:10px 0}summary{font-weight:bold;cursor:pointer}.item{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #eee}.item span{flex:1}.item input[type=text]{width:100px}.item input[type=checkbox]{width:22px;height:22px}#status{font-size:13px}pre{white-space:pre-wrap} @media print{body>*{display:none!important}#print{display:block!important}}#print{display:none}</style><h1>Masala Einkauf – 1.2 Test</h1><p id="status"></p><section><h2>Schnelleingabe</h2><input id="name" placeholder="Artikel"><input id="amount" placeholder="Menge / Einheit"><select id="group"></select><button id="add">Hinzufügen</button></section><section><input id="supplier" placeholder="Lieferant"><input id="date" type="date"><input id="search" placeholder="Artikel suchen"><button id="all">Alle Artikel</button><button id="selected">Aktueller Einkauf</button><div id="catalog"></div></section><section><h2>Frühstück</h2><p>Frühstücksbedarf separat hinterlegen und in den gemeinsamen Einkauf übernehmen.</p><input id="bname" placeholder="Artikel"><input id="bqty" placeholder="Menge / Einheit"><button id="badd">Hinterlegen</button><div id="breakfast"></div><button id="btransfer">In Einkauf übernehmen</button></section><section><h2>Motto-Wochen und Tagesgerichte</h2><select id="motto"></select><p>Artikel und Mengen für das gewählte Angebot hinterlegen:</p><input id="mname" placeholder="Artikel"><input id="mqty" placeholder="Menge / Einheit"><button id="madd">Hinterlegen</button><div id="recipe"></div><button id="transfer">In Einkauf übernehmen</button></section><section><h2>Bestellübersicht</h2><pre id="overview"></pre><button id="copy">Kopieren</button><button id="wa">WhatsApp</button><button id="pdf">Drucken / PDF</button><button id="reset">Einkauf zurücksetzen</button></section><section><h2>Datensicherung</h2><button id="backup">Sicherung exportieren</button><label>Sicherung laden <input id="restore" type="file" accept="application/json"></label></section><pre id="print"></pre><script>
+const groups=[['Tiefkühlware (TK)','Pommes frites|Crispy Chicken|Hähnchenbrustfilet|Blattspinat|Brokkoli|Mangostücke|Apfelstrudel|Vanilleeis|Rote Grütze'],['Trockenware und haltbare Produkte','Pizzamehl Tipo 00|Weizenmehl|Paniermehl|Speisestärke|Zucker|Salz|Sesam|Salat-Kernemischung|Pistazien|H-Sahne|Filterkaffee|Schwarztee|Grüntee|Früchtetee|Hibiskustee|Makkaroni'],['Gewürze','Oregano|Schwarzer Pfeffer|Currypulver|Kurkuma|Kardamom|Zimt|Kreuzkümmel|Korianderpulver|Paprikapulver|Chilipulver|Garam Masala|Getrockneter Ingwer'],['Dosen, Gläser und Konserven','Pizzatomaten / geschälte Tomaten|Passierte Tomaten|Tomatenmark|Mais|Thunfisch|Ananasstücke|Jalapeños|Milde Peperoni|Sambal Oelek'],['Frisches Gemüse und Salat','Champignons|Paprika|Weiße Zwiebeln|Rote Zwiebeln|Knoblauch|Gurken|Tomaten|Möhren|Salatmix|Eisbergsalat|Auberginen|Spitzkohl'],['Frisches Obst und Kräuter','Zitronen|Limetten|Orangen|Minze|Basilikum|Rosmarin|Petersilie|Koriander'],['Kühlware und Milchprodukte','Gouda / Pizzakäse|Mozzarella|Gorgonzola|Schafskäse / Feta|Veganer Pizzakäse|Naturjoghurt|Vollmilch|Mandeldrink|Butter|Eier|Frische Hefe'],['Fleisch und Wurstwaren','Kalbsschnitzel frisch|Kalbshackfleisch frisch|Pizzasalami|Kochschinken|Currywurst|Hähnchenbrustfilet (alternativ frisch)'],['Soßen, Dressings und Öle','Ketchup|Mayonnaise|Barbecue-Sauce|Currywurstsoße|Chili-Cheese-Sauce|Sauce Hollandaise|Knoblauch-Dip|Joghurtdressing|Balsamico-Dressing|Honig-Senf-Dressing|Senf|Honig|Balsamico-Essig|Olivenöl|Rapsöl|Frittieröl'],['Cocktailbedarf','Mango-Rosmarin-Fruchtreduktion|Himbeer-Hibiskus-Fruchtreduktion|Maracuja-Fruchtreduktion|Eiswürfel|Cocktailstrohhalme'],['Reinigungs- und Gastronomiebedarf','Servietten|Spülmittel|Backpapier|Alufolie|Brennpaste|Kaffeefilter'],['Getränke',''],['Weitere Lebensmittel',''],['Frühstück','']];const $=x=>document.getElementById(x), key='masala-einkauf-v1-2-test';let s={items:groups.flatMap(([g,v])=>v?v.split('|').map(n=>({g,n,q:'',on:['Hähnchenbrustfilet','H-Sahne','Tomaten','Makkaroni','Schwarzer Pfeffer','Brokkoli'].includes(n)})):[]),recipes:{},supplier:'',date:''};try{let v=localStorage.getItem(key);if(v)s=JSON.parse(v)}catch(e){}let only=true;const opened=new Set();function save(){try{localStorage.setItem(key,JSON.stringify(s));$('status').textContent='Lokal gespeichert · '+new Date().toLocaleTimeString('de-DE')}catch(e){$('status').textContent='Speicherung nicht verfügbar – bitte Sicherung exportieren!'}overview()}function el(tag,t){let e=document.createElement(tag);if(t!==undefined)e.textContent=t;return e}function overview(){let t='Masala – Bestellung\nLieferant: '+s.supplier+'\nLieferdatum: '+s.date+'\n';for(let [g] of groups){let a=s.items.filter(i=>i.g===g&&i.on);if(a.length)t+='\n'+g+'\n'+a.map(i=>i.n+' – '+(i.q||'Menge offen')).join('\n')+'\n'}$('overview').textContent=$('print').textContent=t}function render(){let root=$('catalog');root.replaceChildren();for(let [g] of groups){let a=s.items.filter(i=>i.g===g&&(!only||i.on)&&i.n.toLowerCase().includes($('search').value.toLowerCase()));if(!a.length)continue;let d=el('details');d.open=only||opened.has(g)||!!$('search').value;d.ontoggle=()=>{if(!only&&!$('search').value){if(d.open)opened.add(g);else opened.delete(g)}};d.append(el('summary',g+' ('+a.length+')'));for(let i of a.sort((a,b)=>a.n.localeCompare(b.n,'de'))){let r=el('div');r.className='item';let c=el('input');c.type='checkbox';c.checked=i.on;c.onchange=()=>{i.on=c.checked;save();if(only)render()};let q=el('input');q.type='text';q.placeholder='Menge';q.value=i.q;q.oninput=()=>{i.q=q.value;if(q.value){i.on=true;c.checked=true}save()};r.append(c,el('span',i.n),q);d.append(r)}root.append(d)}overview()}function add(n,q,g){n=n.trim();if(!n)return;let i=s.items.find(x=>x.n.toLowerCase()===n.toLowerCase());if(!i){i={n,g,q:'',on:true};s.items.push(i)}i.on=true;if(q)i.q=q;save();render()}for(let [g] of groups)$('group').append(new Option(g,g));$('group').value='Weitere Lebensmittel';$('add').onclick=()=>{add($('name').value,$('amount').value,$('group').value);$('name').value=$('amount').value=''};$('all').onclick=()=>{only=false;render()};$('selected').onclick=()=>{only=true;render()};$('search').oninput=render;for(let k of ['supplier','date']){$(k).value=s[k];$(k).oninput=()=>{s[k]=$(k).value;save()}}for(let m of ['Schnitzel-Tag','Orientalischer Abend','Grillsonntag','Grünkohlwochen','Spargelwochen','Bayerische Wochen','Gänsewochen','Weihnachtswochen','Tagesgericht'])$('motto').append(new Option(m,m));function recipe(){let r=$('recipe');r.replaceChildren();for(let [j,i] of (s.recipes[$('motto').value]||[]).entries()){let p=el('p',i.n+' – '+i.q+' '),b=el('button','Entfernen');b.onclick=()=>{s.recipes[$('motto').value].splice(j,1);save();recipe()};p.append(b);r.append(p)}}$('motto').onchange=recipe;$('madd').onclick=()=>{let n=$('mname').value.trim(),q=$('mqty').value.trim();if(!n)return;let a=s.recipes[$('motto').value]??=[];let i=a.find(x=>x.n.toLowerCase()===n.toLowerCase());if(i)i.q=q;else a.push({n,q});$('mname').value=$('mqty').value='';save();recipe()};function merge(a,b){if(!a)return b;if(!b)return a;let re=/^(\d+(?:[.,]\d+)?)\s*(.*)$/;let x=a.match(re),y=b.match(re);if(x&&y&&x[2].toLowerCase()===y[2].toLowerCase())return String(Number(x[1].replace(',','.'))+Number(y[1].replace(',','.'))).replace('.',',')+' '+x[2];return a+' + '+b} $('transfer').onclick=()=>{for(let i of s.recipes[$('motto').value]||[]){let old=s.items.find(x=>x.n.toLowerCase()===i.n.toLowerCase());add(i.n,merge(old?.on?old.q:'',i.q),'Weitere Lebensmittel')}};$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('overview').textContent)}catch(e){let r=document.createRange();r.selectNodeContents($('overview'));getSelection().removeAllRanges();getSelection().addRange(r);alert('Text ausgewählt – bitte kopieren.')}};$('wa').onclick=()=>location.href='https://wa.me/?text='+encodeURIComponent($('overview').textContent);$('pdf').onclick=()=>print();$('reset').onclick=()=>{if(confirm('Aktuellen Einkauf zurücksetzen? Stammartikel bleiben erhalten.')){s.items.forEach(i=>{i.on=false;i.q=''});s.supplier=s.date=$('supplier').value=$('date').value='';save();render()}};$('backup').onclick=()=>{let a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(s)],{type:'application/json'}));a.download='Masala-Sicherung.json';a.click()};$('restore').onchange=async e=>{try{let v=JSON.parse(await e.target.files[0].text());if(!Array.isArray(v.items)||!v.recipes||!v.items.every(i=>typeof i.n==='string'&&groups.some(g=>g[0]===i.g)))throw Error();if(confirm('Aktuelle Daten durch Sicherung ersetzen?')){s=v;$('supplier').value=s.supplier;$('date').value=s.date;save();render();recipe();breakfast()}}catch(e){alert('Sicherung konnte nicht geladen werden.')}};function breakfast(){let r=$('breakfast');r.replaceChildren();for(let [j,i] of (s.recipes['Frühstück']||[]).entries()){let p=el('p',i.n+' – '+(i.q||'Menge offen')+' '),b=el('button','Entfernen');b.onclick=()=>{s.recipes['Frühstück'].splice(j,1);save();breakfast()};p.append(b);r.append(p)}}$('badd').onclick=()=>{let n=$('bname').value.trim(),q=$('bqty').value.trim();if(!n)return;let a=s.recipes['Frühstück']??=[];let i=a.find(x=>x.n.toLowerCase()===n.toLowerCase());if(i)i.q=q;else a.push({n,q});$('bname').value=$('bqty').value='';save();breakfast()};$('btransfer').onclick=()=>{for(let i of s.recipes['Frühstück']||[]){let old=s.items.find(x=>x.n.toLowerCase()===i.n.toLowerCase());add(i.n,merge(old?.on?old.q:'',i.q),'Frühstück')}};render();recipe();breakfast();save();</script>
 <script type="module">
-import {createClient} from
-'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-
-const db=createClient(
-'https://oanvffdgcevjnsndcuap.supabase.co',
-'sb_publishable_1GmWRUuRiZAhcwjr_l7qKg_hOyYCgK9',
-{auth:{persistSession:false,autoRefreshToken:false}}
-);
-
-const $=id=>document.getElementById(id);
-
-$('login').onclick=async()=>{
-$('login').disabled=true;
-$('status').textContent='Verbindung wird geprüft …';
-try{
-const {error}=await db.auth.signInWithPassword({
-email:$('email').value.trim(),
-password:$('password').value
-});
-$('password').value='';
-if(error)throw error;
-
-const result=await db.from('einkauf')
-.select('user_id',{count:'exact',head:true});
-
-if(result.error)throw result.error;
-
-$('status').textContent=
-'Anmeldung erfolgreich.\nDatenbank erreichbar.\nLesezugriff erfolgreich.\nKeine Einkaufsdaten verändert.';
-}catch(e){
-$('status').textContent='Fehler: '+e.message;
-}finally{
-$('password').value='';
-await db.auth.signOut({scope:'local'});
-$('login').disabled=false;
-}
-};
+import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm';
+const db=createClient('https://oanvffdgcevjnsndcuap.supabase.co','sb_publishable_1GmWRUuRiZAhcwjr_l7qKg_hOyYCgK9',{auth:{persistSession:false}});
+const panel=document.createElement('section');
+panel.innerHTML='<h2>Cloud-Speicherung – Test</h2><input id="ce" type="email" autocomplete="username" placeholder="E-Mail"><input id="cp" type="password" autocomplete="current-password" placeholder="Passwort"><button id="cl">Anmelden</button><button id="cs">Jetzt synchronisieren</button><p id="ct">Nur lokal gespeichert. Noch nicht verbunden.</p>';
+document.querySelector('h1').after(panel);
+let user=null, base=null, ready=false,busy=false,timer,dirty=false, revision=0;
+const msg=t=>$('ct').textContent=t;
+const originalSave=save;
+function schedule(){clearTimeout(timer);if(ready)timer=setTimeout(sync,900)}
+save=function(){originalSave();dirty=true;revision++;msg('Lokal geändert – Cloud-Speicherung ausstehend.');schedule()};
+function apply(v){s=v;for(const k of ['supplier','date'])$(k).value=s[k];originalSave();render();recipe();breakfast()}
+function valid(v){return v&&Array.isArray(v.items)&&v.recipes&&typeof v.supplier==='string'&&typeof v.date==='string'&&v.items.every(i=>typeof i.n==='string'&&typeof i.q==='string'&&typeof i.on==='boolean'&&groups.some(g=>g[0]===i.g))}
+async function read(){const r=await db.from('einkauf').select('daten').eq('user_id',user.id).maybeSingle();if(r.error)throw r.error;return r.data}
+async function sync(){if(!ready||busy||!dirty)return;busy=true;const start=revision;try{const snapshot=JSON.stringify(s);let r;if(base===null){r=await db.from('einkauf').insert({user_id:user.id,daten:JSON.parse(snapshot)}).select('daten')}else{r=await db.from('einkauf').update({daten:JSON.parse(snapshot)}).eq('user_id',user.id).eq('daten',JSON.stringify(base)).select('daten')}if(r.error)throw r.error;if(r.data.length!==1){ready=false;throw Error('Cloud-Daten wurden anderweitig geändert. Lokale Daten bleiben erhalten. Bitte Sicherung exportieren und neu anmelden.')}base=r.data[0].daten;dirty=revision!==start;msg(dirty?'Weitere Änderungen warten auf Speicherung.':'Cloud gespeichert: '+new Date().toLocaleTimeString('de-DE'));}catch(e){msg('Nicht synchronisiert: '+e.message+' – lokale Daten bleiben erhalten.')}finally{busy=false;if(ready&&dirty&&revision!==start)schedule() }}
+$('cl').onclick=async()=>{if(busy)return;ready=false;busy=true;try{const r=await db.auth.signInWithPassword({email:$('ce').value.trim(),password:$('cp').value});$('cp').value='';if(r.error)throw r.error;user=r.data.user;const row=await read();if(row){if(!valid(row.daten))throw Error('Unbekanntes Datenformat');if(!confirm('Cloud-Daten laden? Lokale Testdaten werden ersetzt. Nur bestätigen, wenn sie gesichert sind.')){msg('Anmeldung erfolgt, Synchronisierung nicht aktiviert.');return}base=row.daten;apply(row.daten);dirty=false;ready=true;msg('Cloud-Daten geladen. Automatische Speicherung aktiv.')}else{if(!confirm('Cloud ist leer. Aktuelle lokale Testliste in die Cloud übernehmen?'))return;base=null;ready=true;dirty=true;msg('Bereit zur ersten Speicherung.')}}catch(e){msg('Fehler: '+e.message)}finally{$('cp').value='';busy=false;if(ready&&dirty)schedule()}};
+$('cs').onclick=()=>{if(!ready){msg('Bitte zuerst anmelden und Datenübernahme bestätigen.');return}sync()};
+window.addEventListener('online',()=>{if(ready&&dirty)sync()});
 </script>
-</body>
+
 </html>
