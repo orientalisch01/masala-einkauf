@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Masala – Verbindungstest</title>
+<style>
+body{font:16px system-ui;background:#faf9f5;color:#245e42;padding:20px;max-width:500px;margin:auto}
+input,button{box-sizing:border-box;width:100%;padding:14px;margin:6px 0;font:inherit;border:1px solid #aaa;border-radius:8px}
+button{background:#245e42;color:white}
+#status{white-space:pre-wrap}
+</style>
+</head>
+<body>
+<h1>MASALA</h1>
+<h2>Cloud-Verbindungstest</h2>
+<input id="email" type="email" placeholder="E-Mail-Adresse">
+<input id="password" type="password" placeholder="Passwort">
+<button id="login">Anmelden und Verbindung testen</button>
+<p id="status">Noch nicht verbunden.</p>
+<script type="module">
+import {createClient} from
+'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+const db=createClient(
+'https://oanvffdgcevjnsndcuap.supabase.co',
+'sb_publishable_1GmWRUuRiZAhcwjr_l7qKg_hOyYCgK9',
+{auth:{persistSession:false,autoRefreshToken:false}}
+);
+
+const $=id=>document.getElementById(id);
+
+$('login').onclick=async()=>{
+$('login').disabled=true;
+$('status').textContent='Verbindung wird geprüft …';
+try{
+const {error}=await db.auth.signInWithPassword({
+email:$('email').value.trim(),
+password:$('password').value
+});
+$('password').value='';
+if(error)throw error;
+
+const result=await db.from('einkauf')
+.select('user_id',{count:'exact',head:true});
+
+if(result.error)throw result.error;
+
+$('status').textContent=
+'Anmeldung erfolgreich.\nDatenbank erreichbar.\nLesezugriff erfolgreich.\nKeine Einkaufsdaten verändert.';
+}catch(e){
+$('status').textContent='Fehler: '+e.message;
+}finally{
+$('password').value='';
+await db.auth.signOut({scope:'local'});
+$('login').disabled=false;
+}
+};
+</script>
+</body>
+</html>
